@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>굳뉴스몰 마진 계산기</title>
+  <style>
+    :root{
+      --navy:#10295f; --blue:#1c439a; --sky:#eaf1ff; --line:#d8e0ef;
+      --bg:#f5f7fb; --card:#ffffff; --text:#172033; --muted:#687386;
+      --good:#0e8f5a; --warn:#d97706; --bad:#dc2626;
+      --shadow:0 18px 45px rgba(16,41,95,.10);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Noto Sans KR",sans-serif;line-height:1.45}
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 54px}
+    .hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:26px;padding:30px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;right:-90px;top:-110px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.10)}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700}
+    h1{font-size:34px;line-height:1.18;margin:16px 0 10px;letter-spacing:-.04em}
+    .hero p{margin:0;color:#dce7ff;font-size:16px;max-width:760px}
+    .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+    .card h2{font-size:20px;margin:0 0 16px;letter-spacing:-.03em;color:var(--navy)}
+    .section-title{font-size:14px;font-weight:900;color:var(--blue);margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+    .section-title:first-of-type{border-top:0;padding-top:0;margin-top:0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;font-size:13px;font-weight:800;color:#34405a;margin-bottom:6px}
+    input,select{width:100%;height:44px;border:1px solid #cfd8e8;border-radius:14px;padding:0 13px;background:#fff;font-size:15px;color:var(--text);outline:none}
+    input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(28,67,154,.10)}
+    .hint{font-size:12px;color:var(--muted);margin-top:5px}
+    .result-main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+    .kpi{border-radius:18px;padding:16px;background:var(--sky);border:1px solid #d5e3ff}
+    .kpi.dark{background:linear-gradient(135deg,#10295f,#1c439a);color:#fff;border:0}
+    .kpi .label{font-size:13px;font-weight:800;color:var(--muted)}
+    .kpi.dark .label{color:#cbdcff}
+    .kpi .value{font-size:28px;font-weight:950;letter-spacing:-.04em;margin-top:5px}
+    .kpi .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .kpi.dark .sub{color:#dce7ff}
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:16px;border:1px solid var(--line);font-size:14px}
+    th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;background:#fff}
+    th:first-child,td:first-child{text-align:left}
+    th{background:#f0f4fb;color:#34405a;font-size:13px}
+    tr:last-child td{border-bottom:0}
+    .positive{color:var(--good);font-weight:900}.negative{color:var(--bad);font-weight:900}.neutral{color:var(--warn);font-weight:900}
+    .notice{margin-top:14px;border-radius:16px;background:#fff8e7;border:1px solid #f6d58a;padding:13px 14px;color:#68430b;font-size:13px}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{border:0;border-radius:14px;padding:12px 16px;background:var(--blue);color:#fff;font-weight:900;cursor:pointer}
+    button.secondary{background:#e9eef8;color:var(--navy)}
+    .full{grid-column:1/-1}
+    .pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900;background:#edf3ff;color:var(--blue);margin-left:6px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.form-grid,.result-main{grid-template-columns:1fr}h1{font-size:28px}.hero{padding:24px}.wrap{padding:18px 12px 40px}}
+    @media print{body{background:#fff}.wrap{max-width:none}.hero,.card{box-shadow:none}.btn-row{display:none}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">GOODNEWS MALL · Margin Calculator</div>
+      <h1>얼마에 팔아야 남는지 바로 계산하세요</h1>
+      <p>원가가 부가세 포함/별도 어느 값이든 입력 가능하며, 플랫폼 수수료·CS 충당금·종합소득세율을 직접 조정해 추천 판매가를 확인할 수 있습니다.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>입력값 설정</h2>
+
+        <div class="section-title">상품 기본값</div>
+        <div class="form-grid">
+          <div>
+            <label>구입 원가</label>
+            <input id="cost" type="text" inputmode="numeric" value="">
+            <div class="hint">매입가를 입력하세요.</div>
+          </div>
+          <div>
+            <label>원가 입력 방식</label>
+            <select id="costMode">
+              <option value="vatIncluded">부가세 포함 원가</option>
+              <option value="vatExcluded" selected>부가세 별도 원가</option>
+            </select>
+          </div>
+          <div>
+            <label>현재/검토 판매가</label>
+            <input id="sale" type="text" inputmode="numeric" value="">
+            <div class="hint">이미 생각 중인 판매가가 있으면 입력하세요.</div>
+          </div>
+          <div>
+            <label>목표 순이익률 (%)</label>
+            <input id="targetMargin" type="number" step="0.1" value="20">
+            <div class="hint">판매가 대비 최종 순익률 기준</div>
+          </div>
+        </div>
+
+        <div class="section-title">수수료/세금 설정</div>
+        <div class="form-grid">
+          <div>
+            <label>플랫폼 수수료율</label>
+            <input id="feeRate" type="number" step="0.1" value="5.7">
+          </div>
+          <div>
+            <label>부가세율</label>
+            <input id="vatRate" type="number" step="0.1" value="10">
+          </div>
+          <div>
+            <label>CS/반품 충당금</label>
+            <input id="reserveRate" type="number" step="0.1" value="1">
+          </div>
+          <div>
+            <label>소득세율 적용 방식</label>
+            <select id="taxMode">
+              <option value="auto" selected>과세표준으로 자동 선택</option>
+              <option value="manual">세율 직접 입력</option>
+            </select>
+          </div>
+          <div>
+            <label>종합소득세 과세표준</label>
+            <input id="taxBase" type="text" inputmode="numeric" value="50,000,000">
+            <div class="hint">예상 연간 과세표준을 입력하세요.</div>
+          </div>
+          <div>
+            <label>직접 입력 세율</label>
+            <input id="manualTaxRate" type="number" step="0.1" value="15">
+            <div class="hint">직접 입력 모드일 때 사용</div>
+          </div>
+        </div>
+
+        <div class="section-title">보조 목표값</div>
+        <div class="form-grid">
+          <div>
+            <label>목표 순이익/개</label>
+            <input id="targetProfit" type="text" inputmode="numeric" value="60,000">
+          </div>
+          <div>
+            <label>일 목표 순이익</label>
+            <input id="dailyProfit" type="text" inputmode="numeric" value="33,000">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button onclick="recalculate()">다시 계산</button>
+          <button class="secondary" onclick="resetDefaults()">기본값으로 초기화</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>추천 판매가</h2>
+        <div class="result-main">
+          <div class="kpi dark">
+            <div class="label" id="recommendedLabel">목표 순이익률(20%) 기준 추천가</div>
+            <div class="value" id="recommendedPrice">-</div>
+            <div class="sub" id="recommendedSub">-</div>
+          </div>
+          <div class="kpi">
+            <div class="label">현재 판매가 기준 순익</div>
+            <div class="value" id="currentProfit">-</div>
+            <div class="sub" id="currentMargin">-</div>
+          </div>
+          <div class="kpi">
+            <div class="label">목표 순이익/개 기준 판매가</div>
+            <div class="value" id="targetProfitPrice">-</div>
+            <div class="sub">보조 참고값</div>
+          </div>
+          <div class="kpi">
+            <div class="label">적용 소득세율</div>
+            <div class="value" id="taxRateView">-</div>
+            <div class="sub" id="taxBaseView">-</div>
+          </div>
+        </div>
+
+        <table>
+          <thead><tr><th>항목</th><th>현재 판매가</th><th>추천 판매가</th></tr></thead>
+          <tbody id="resultRows"></tbody>
+        </table>
+
+        <div class="notice">
+          상품별 계산에서는 누진공제를 한 상품에 나눠 적용하기 어렵기 때문에, 실무적으로는 “한 개 더 팔 때 적용될 가능성이 높은 세율”을 반영하는 방식으로 계산합니다. 세무 신고용 확정 계산이 아니라 판매가 판단용 도구입니다.
+        </div>
+      </div>
+
+      <div class="card full">
+        <h2>목표 달성 분석 <span class="pill">참고용</span></h2>
+        <table>
+          <thead><tr><th>기준</th><th>현재 판매가</th><th>추천 판매가</th></tr></thead>
+          <tbody id="goalRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const inputs = ["cost","costMode","sale","targetMargin","feeRate","vatRate","reserveRate","taxMode","taxBase","manualTaxRate","targetProfit","dailyProfit"];
+
+    function parseMoney(v){ return Number(String(v || '').replace(/[^0-9.-]/g,'')) || 0; }
+    function fmt(n){ return n <= 0 ? '0원' : Math.round(n).toLocaleString('ko-KR') + '원'; }
+    function fmtNum(n){ return (Math.round(n * 10) / 10).toLocaleString('ko-KR'); }
+    function pct(n){ return (Math.round(n * 10) / 10).toLocaleString('ko-KR') + '%'; }
+    function rate(id){ return (Number($(id).value) || 0) / 100; }
+
+    function getTaxRate(){
+      if ($('taxMode').value === 'manual') return rate('manualTaxRate');
+      const base = parseMoney($('taxBase').value);
+      if (base <= 14000000) return 0.06;
+      if (base <= 50000000) return 0.15;
+      if (base <= 88000000) return 0.24;
+      if (base <= 150000000) return 0.35;
+      if (base <= 300000000) return 0.38;
+      if (base <= 500000000) return 0.40;
+      if (base <= 1000000000) return 0.42;
+      return 0.45;
+    }
+
+    function getCost(){
+      const raw = parseMoney($('cost').value);
+      const vat = rate('vatRate');
+      if ($('costMode').value === 'vatExcluded') {
+        return { costEx: raw, costIn: raw * (1 + vat) };
+      }
+      return { costIn: raw, costEx: vat > -1 ? raw / (1 + vat) : raw };
+    }
+
+    function calc(salePrice){
+      const {costIn, costEx} = getCost();
+      if(salePrice <= 0 || costIn <= 0) {
+        return { salePrice: 0, costIn: 0, costEx: 0, fee: 0, vatPay: 0, gross: 0, tax: 0, reserve: 0, net: 0, margin: 0 };
+      }
+      const fee = salePrice * rate('feeRate');
+      const vatPay = Math.max(0, (salePrice - costIn) * rate('vatRate'));
+      const gross = salePrice - costIn - fee - vatPay;
+      const tax = Math.max(0, gross * getTaxRate());
+      const reserve = salePrice * rate('reserveRate');
+      const net = gross - tax - reserve;
+      const margin = salePrice > 0 ? net / salePrice : 0;
+      return { salePrice, costIn, costEx, fee, vatPay, gross, tax, reserve, net, margin };
+    }
+
+    function findPriceForMargin(target){
+      const {costIn} = getCost();
+      if(costIn <= 0) return 0;
+      let low = Math.max(1, costIn), high = Math.max(costIn * 2, 10000);
+      for(let i=0; i<80 && calc(high).margin < target; i++) high *= 1.25;
+      for(let i=0; i<90; i++){
+        const mid = (low + high) / 2;
+        if(calc(mid).margin >= target) high = mid; else low = mid;
+      }
+      // 딱 떨어지는 마진율을 위해 100원 단위 올림을 없애고 1원 단위 반올림 처리
+      return Math.round(high);
+    }
+
+    function findPriceForProfit(targetProfit){
+      const {costIn} = getCost();
+      if(costIn <= 0) return 0;
+      let low = Math.max(1, costIn), high = Math.max(costIn * 2, 10000);
+      for(let i=0; i<80 && calc(high).net < targetProfit; i++) high *= 1.25;
+      for(let i=0; i<90; i++){
+        const mid = (low + high) / 2;
+        if(calc(mid).net >= targetProfit) high = mid; else low = mid;
+      }
+      return Math.round(high);
+    }
+
+    function row(name, a, b, type='money'){
+      const va = type === 'percent' ? pct(a*100) : fmt(a);
+      const vb = type === 'percent' ? pct(b*100) : fmt(b);
+      return `<tr><td>${name}</td><td>${va}</td><td>${vb}</td></tr>`;
+    }
+
+    function goalLine(name, current, recommend){
+      return `<tr><td>${name}</td><td>${current}</td><td>${recommend}</td></tr>`;
+    }
+
+    function recalculate(){
+      const currentSale = parseMoney($('sale').value);
+      const targetMarginInput = Number($('targetMargin').value) || 0;
+      const targetMargin = targetMarginInput / 100;
+      
+      $('recommendedLabel').textContent = `목표 순이익률(${fmtNum(targetMarginInput)}%) 기준 추천가`;
+      
+      const recPrice = findPriceForMargin(targetMargin);
+      const targetProfitPrice = findPriceForProfit(parseMoney($('targetProfit').value));
+      const current = calc(currentSale);
+      const recommend = calc(recPrice);
+      const targetProfitCalc = calc(targetProfitPrice);
+      const dailyProfit = parseMoney($('dailyProfit').value);
+
+      $('recommendedPrice').textContent = recPrice > 0 ? fmt(recPrice) : '-';
+      $('recommendedSub').textContent = recPrice > 0 ? `예상 순익 ${fmt(recommend.net)} · 순이익률 ${pct(recommend.margin*100)}` : '구입 원가를 입력하세요.';
+      $('currentProfit').textContent = currentSale > 0 ? fmt(current.net) : '-';
+      $('currentMargin').textContent = currentSale > 0 ? `현재 순이익률 ${pct(current.margin*100)}` : '현재 판매가를 입력하세요.';
+      $('targetProfitPrice').textContent = recPrice > 0 ? fmt(targetProfitPrice) : '-';
+      $('taxRateView').textContent = pct(getTaxRate()*100);
+      $('taxBaseView').textContent = $('taxMode').value === 'auto' ? `과세표준 ${fmt(parseMoney($('taxBase').value))} 기준` : '직접 입력 세율 기준';
+
+      if (currentSale <= 0 && recPrice <= 0) {
+        $('resultRows').innerHTML = `<tr><td colspan="3" style="text-align:center; padding:30px; color:var(--muted);">원가와 현재 판매가를 입력하면 상세 마진표가 계산됩니다.</td></tr>`;
+        $('goalRows').innerHTML = `<tr><td colspan="3" style="text-align:center; padding:30px; color:var(--muted);">분석 데이터가 없습니다.</td></tr>`;
+        return;
+      }
+
+      $('resultRows').innerHTML = [
+        row('판매가', current.salePrice, recommend.salePrice),
+        row('구입 원가 / 부가세 포함', current.costIn, recommend.costIn),
+        row('구입 원가 / 부가세 별도', current.costEx, recommend.costEx),
+        row('플랫폼 수수료', current.fee, recommend.fee),
+        row('예상 부가세', current.vatPay, recommend.vatPay),
+        row('세전 순마진', current.gross, recommend.gross),
+        row('예상 소득세', current.tax, recommend.tax),
+        row('CS/반품 충당금', current.reserve, recommend.reserve),
+        row('최종 순익', current.net, recommend.net),
+        row('최종 순이익률', current.margin, recommend.margin, 'percent')
+      ].join('');
+
+      const currentQty = current.net > 0 ? dailyProfit / current.net : 0;
+      const recQty = recommend.net > 0 ? dailyProfit / recommend.net : 0;
+      $('goalRows').innerHTML = [
+        goalLine('일 목표 순이익 달성 필요 판매량', currentQty > 0 ? `${fmtNum(currentQty)}개` : '-', recQty > 0 ? `${fmtNum(recQty)}개` : '-'),
+        goalLine('일 목표 순이익 달성 필요 매출', currentQty > 0 ? fmt(currentQty * current.salePrice) : '-', recQty > 0 ? fmt(recQty * recommend.salePrice) : '-'),
+        goalLine('목표 순이익/개 기준 판매가', recPrice > 0 ? fmt(targetProfitPrice) : '-', recPrice > 0 ? `${fmt(targetProfitPrice)} · 순익 ${fmt(targetProfitCalc.net)}` : '-'),
+        goalLine('현재가와 추천가 차이', (recPrice > 0 && currentSale > 0) ? fmt(recPrice - current.salePrice) : '-', '목표 이익률 기준')
+      ].join('');
+
+      document.querySelectorAll('input[type="text"]').forEach(el => {
+        const n = parseMoney(el.value);
+        if(n) el.value = Math.round(n).toLocaleString('ko-KR');
+        else if(el.value.trim() === '0') el.value = '0';
+      });
+    }
+
+    function resetDefaults(){
+      $('cost').value=''; $('costMode').value='vatExcluded'; $('sale').value='';
+      $('targetMargin').value='20'; $('feeRate').value='5.7'; $('vatRate').value='10'; $('reserveRate').value='1';
+      $('taxMode').value='auto'; $('taxBase').value='50,000,000'; $('manualTaxRate').value='15';
+      $('targetProfit').value='60,000'; $('dailyProfit').value='33,000';
+      recalculate();
+    }
+
+    inputs.forEach(id => $(id).addEventListener('input', recalculate));
+    inputs.forEach(id => $(id).addEventListener('change', recalculate));
+    recalculate();
+  </script>
+</body>
+</html>
