@@ -7,79 +7,119 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f5f6f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f5f6f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px}
 
-.container{width:100%;max-width:560px}
+.container{width:100%;max-width:960px}
 
-.title-area{text-align:center;margin-bottom:32px}
+.title-area{text-align:center;margin-bottom:28px}
 .title-area h1{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:6px}
 .title-area p{font-size:14px;color:#6b7280}
 
-.card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;padding:28px;margin-bottom:16px}
+.card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;padding:24px;margin-bottom:14px}
 
-/* Drop zone */
-#drop-zone{border:2px dashed #d1d5db;border-radius:10px;padding:44px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;position:relative}
+#drop-zone{border:2px dashed #d1d5db;border-radius:10px;padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;position:relative}
 #drop-zone:hover,#drop-zone.drag-over{border-color:#2563eb;background:#eff6ff}
 #drop-zone.has-file{border-color:#16a34a;background:#f0fdf4;border-style:solid}
 #drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-
-.upload-icon{width:44px;height:44px;margin:0 auto 14px;color:#9ca3af;display:block}
+.upload-icon{width:40px;height:40px;margin:0 auto 12px;color:#9ca3af;display:block}
 .has-file .upload-icon{color:#16a34a}
-
-#drop-text{font-size:14px;color:#6b7280;margin-bottom:4px;font-weight:500}
+#drop-text{font-size:14px;color:#6b7280;margin-bottom:3px;font-weight:500}
 .has-file #drop-text{color:#16a34a;font-weight:600}
 #drop-sub{font-size:12px;color:#9ca3af}
 .has-file #drop-sub{color:#16a34a}
 
-/* File info */
-#file-info{display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 14px;margin-top:14px}
+#file-info{display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:11px 14px;margin-top:12px}
 #file-info.show{display:flex;align-items:center;gap:10px}
-.file-info-icon{width:32px;height:32px;background:#dcfce7;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.file-info-icon{width:30px;height:30px;background:#dcfce7;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .file-info-text .name{font-size:13px;font-weight:600;color:#15803d}
 .file-info-text .meta{font-size:12px;color:#6b7280;margin-top:1px}
 
-/* Options */
-.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .option-group{display:flex;flex-direction:column;gap:5px}
 .option-group label{font-size:12px;font-weight:500;color:#374151}
-.option-group input,.option-group select{padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;color:#1a1a1a;outline:none;transition:border .15s;background:#fff}
+.option-group input,.option-group select{padding:7px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;color:#1a1a1a;outline:none;transition:border .15s;background:#fff}
 .option-group input:focus,.option-group select:focus{border-color:#2563eb}
 
-.checkbox-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;transition:all .15s;margin-bottom:8px}
+.checkbox-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;transition:all .15s;margin-bottom:7px}
 .checkbox-row:hover{border-color:#93c5fd;background:#f0f9ff}
-.checkbox-row input{accent-color:#2563eb;width:15px;height:15px}
+.checkbox-row:last-child{margin-bottom:0}
+.checkbox-row input{accent-color:#2563eb;width:15px;height:15px;cursor:pointer}
 .checkbox-row span{font-size:13px;color:#374151}
 .checkbox-row small{font-size:11px;color:#9ca3af;margin-left:auto}
 
-/* Button */
 .btn-convert{width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-convert:hover{background:#1d4ed8}
 .btn-convert:disabled{background:#9ca3af;cursor:not-allowed}
 .btn-convert:active:not(:disabled){transform:scale(.98)}
 
-/* Preview */
+/* ── PREVIEW ── */
 #preview-area{display:none}
 #preview-area.show{display:block}
-.preview-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.preview-header span{font-size:13px;font-weight:600;color:#374151}
-.preview-header small{font-size:12px;color:#9ca3af}
-.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid #e5e7eb;max-height:220px;overflow-y:auto}
-.preview-table{width:100%;border-collapse:collapse;font-size:12px}
-.preview-table th{background:#f8fafc;padding:8px 10px;border-bottom:1px solid #e5e7eb;text-align:left;font-weight:600;color:#374151;white-space:nowrap;position:sticky;top:0}
-.preview-table td{padding:7px 10px;border-bottom:1px solid #f3f4f6;color:#4b5563;white-space:nowrap}
-.preview-table tr:last-child td{border-bottom:none}
 
-/* Toast */
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);padding:12px 20px;border-radius:9px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:8px;z-index:9999}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#toast.success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-#toast.error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.preview-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
-/* Download success */
-#download-result{display:none;text-align:center;padding:16px;background:#eff6ff;border-radius:9px;border:1px solid #bfdbfe}
+.search-wrap{position:relative;flex:1;min-width:160px}
+.search-wrap svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#9ca3af;width:14px;height:14px;pointer-events:none}
+#search-input{width:100%;padding:7px 10px 7px 30px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;transition:border .15s;color:#1a1a1a;background:#fff}
+#search-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+
+.preview-stat{font-size:12px;color:#6b7280;white-space:nowrap}
+.preview-stat strong{color:#1a1a1a;font-weight:600}
+
+.btn-sm{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#374151;transition:all .15s;white-space:nowrap}
+.btn-sm:hover{background:#f3f4f6}
+.btn-sm-danger{border-color:#fecaca;background:#fef2f2;color:#dc2626}
+.btn-sm-danger:hover{background:#fee2e2}
+.btn-sm-restore{border-color:#bbf7d0;background:#f0fdf4;color:#16a34a}
+.btn-sm-restore:hover{background:#dcfce7}
+
+.deleted-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:20px;font-size:12px;color:#dc2626;font-weight:500;white-space:nowrap}
+
+.table-container{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+.table-scroll{overflow:auto;max-height:440px}
+.table-scroll::-webkit-scrollbar{width:7px;height:7px}
+.table-scroll::-webkit-scrollbar-track{background:#f1f5f9}
+.table-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.table-scroll::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+.table-scroll::-webkit-scrollbar-corner{background:#f1f5f9}
+
+.preview-table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+.preview-table thead{position:sticky;top:0;z-index:10}
+.preview-table th{background:#f8fafc;padding:9px 12px;border-bottom:2px solid #e2e8f0;text-align:left;font-weight:600;color:#374151;white-space:nowrap;font-size:12px}
+.preview-table th.th-no{width:44px;text-align:center;color:#94a3b8}
+.preview-table th.th-del{width:48px;text-align:center}
+.preview-table td{padding:8px 12px;border-bottom:1px solid #f1f5f9;color:#4b5563;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-table td.td-no{text-align:center;color:#9ca3af;font-size:12px;user-select:none}
+.preview-table td.td-del{text-align:center;padding:5px 6px}
+.preview-table tr:hover td{background:#f8fafc}
+.preview-table tr.row-deleted td{background:#fff5f5;color:#fca5a5;text-decoration:line-through}
+.preview-table tr.row-deleted:hover td{background:#fee2e2}
+
+.btn-del-row{width:26px;height:26px;border:none;border-radius:6px;background:#fef2f2;color:#ef4444;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s;font-size:15px;line-height:1;flex-shrink:0}
+.btn-del-row:hover{background:#fee2e2;transform:scale(1.1)}
+.btn-restore-row{width:26px;height:26px;border:none;border-radius:6px;background:#f0fdf4;color:#22c55e;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s;font-size:13px;line-height:1;flex-shrink:0}
+.btn-restore-row:hover{background:#dcfce7;transform:scale(1.1)}
+
+.no-results{text-align:center;padding:36px;color:#9ca3af;font-size:13px}
+
+#download-result{display:none;text-align:center;padding:14px;background:#eff6ff;border-radius:9px;border:1px solid #bfdbfe;margin-top:0}
 #download-result.show{display:block}
-#download-result p{font-size:13px;color:#1e40af;font-weight:500;margin-bottom:8px}
+#download-result p{font-size:13px;color:#1e40af;font-weight:500;margin-bottom:4px}
 #download-result small{font-size:12px;color:#3b82f6}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);padding:10px 18px;border-radius:9px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:9999;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+#toast.error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+#toast.info{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+
+@media(max-width:640px){
+  .options-grid{grid-template-columns:1fr}
+  .preview-toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-right{justify-content:flex-start}
+}
 </style>
 </head>
 <body>
@@ -90,7 +130,7 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;b
     <p>CSV 파일을 엑셀 파일로 즉시 변환합니다 · 서버 없이 브라우저에서 처리</p>
   </div>
 
-  <!-- 업로드 카드 -->
+  <!-- 업로드 -->
   <div class="card">
     <div id="drop-zone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
       <input type="file" accept=".csv,.tsv,.txt" onchange="onFileSelect(event)"/>
@@ -102,10 +142,9 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;b
       <p id="drop-text">CSV 파일을 드래그하거나 클릭하여 선택</p>
       <small id="drop-sub">지원 형식: .csv / .tsv / .txt</small>
     </div>
-
     <div id="file-info">
       <div class="file-info-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
         </svg>
@@ -117,13 +156,13 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;b
     </div>
   </div>
 
-  <!-- 옵션 카드 -->
+  <!-- 옵션 -->
   <div class="card">
     <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:14px">변환 옵션</div>
     <div class="options-grid">
       <div class="option-group">
         <label>출력 파일명</label>
-        <input type="text" id="output-name" placeholder="변환된파일" value=""/>
+        <input type="text" id="output-name" placeholder="변환된파일"/>
       </div>
       <div class="option-group">
         <label>시트명</label>
@@ -148,7 +187,6 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;b
         </select>
       </div>
     </div>
-
     <label class="checkbox-row">
       <input type="checkbox" id="opt-header" checked/>
       <span>첫 번째 행을 헤더로 처리</span>
@@ -168,26 +206,50 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;b
 
   <!-- 미리보기 -->
   <div class="card" id="preview-area">
-    <div class="preview-header">
-      <span>미리보기</span>
-      <small id="preview-count"></small>
+    <div class="preview-toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="search-input" placeholder="전체 내용 검색..." oninput="onSearch()"/>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <span class="preview-stat" id="preview-stat"></span>
+        <div id="deleted-badge" style="display:none" class="deleted-badge">
+          🗑 <span id="deleted-count">0</span>행 삭제됨
+        </div>
+        <button class="btn-sm btn-sm-restore" id="btn-restore-all" onclick="restoreAll()" style="display:none">
+          ↩ 전체 복원
+        </button>
+        <button class="btn-sm btn-sm-danger" id="btn-del-searched" onclick="deleteSearched()" style="display:none">
+          검색결과 전체 삭제
+        </button>
+      </div>
     </div>
-    <div class="table-wrap">
-      <table class="preview-table" id="preview-table"></table>
+
+    <div class="table-container">
+      <div class="table-scroll" id="table-scroll">
+        <table class="preview-table">
+          <thead id="preview-thead"></thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <!-- 변환 버튼 -->
   <button class="btn-convert" id="btn-convert" disabled onclick="convert()">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
       <polyline points="7 10 12 15 17 10"/>
       <line x1="12" y1="15" x2="12" y2="3"/>
     </svg>
-    XLSX로 변환 & 다운로드
+    XLSX로 변환 &amp; 다운로드
   </button>
 
-  <div id="download-result">
+  <div id="download-result" style="margin-top:14px">
     <p>✓ 변환 완료! 다운로드가 시작되었습니다</p>
     <small id="result-info"></small>
   </div>
@@ -196,201 +258,210 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;b
 <div id="toast"></div>
 
 <script>
-let parsedData = null;
+let allRows = [];
+let headers = [];
+let deletedSet = new Set();
+let searchQuery = '';
 let originalFile = null;
 
-function onDragOver(e){
-  e.preventDefault();
-  document.getElementById('drop-zone').classList.add('drag-over');
-}
-function onDragLeave(e){
-  document.getElementById('drop-zone').classList.remove('drag-over');
-}
+// ── DRAG & DROP ──
+function onDragOver(e){ e.preventDefault(); document.getElementById('drop-zone').classList.add('drag-over'); }
+function onDragLeave(){ document.getElementById('drop-zone').classList.remove('drag-over'); }
 function onDrop(e){
   e.preventDefault();
   document.getElementById('drop-zone').classList.remove('drag-over');
-  const file = e.dataTransfer.files[0];
-  if(file) readFile(file);
+  const f = e.dataTransfer.files[0]; if(f) readFile(f);
 }
-function onFileSelect(e){
-  const file = e.target.files[0];
-  if(file) readFile(file);
-}
+function onFileSelect(e){ const f = e.target.files[0]; if(f) readFile(f); }
 
 function readFile(file){
   const ext = file.name.split('.').pop().toLowerCase();
-  if(!['csv','tsv','txt'].includes(ext)){
-    showToast('CSV, TSV, TXT 파일만 지원됩니다','error');
-    return;
-  }
+  if(!['csv','tsv','txt'].includes(ext)){ showToast('CSV, TSV, TXT 파일만 지원됩니다','error'); return; }
   originalFile = file;
-
-  const encoding = document.getElementById('encoding').value;
+  const enc = document.getElementById('encoding').value;
   const reader = new FileReader();
-  reader.onload = function(e){
-    const text = e.target.result;
-    processText(text, file);
-  };
-  // EUC-KR / CP949 처리
-  if(encoding === 'euc-kr' || encoding === 'cp949'){
-    reader.readAsText(file, encoding);
-  } else {
-    // UTF-8: BOM 제거
-    reader.readAsText(file, 'UTF-8');
-  }
+  reader.onload = e => processText(e.target.result, file);
+  reader.readAsText(file, enc === 'auto' ? 'UTF-8' : enc);
 }
 
 function processText(text, file){
-  // BOM 제거
   if(text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
-  const delimSelect = document.getElementById('delimiter').value;
-  let delim = delimSelect;
-
-  if(delimSelect === 'auto'){
-    // 자동 감지: 첫 줄에서 가장 많이 나오는 구분자
+  let delim = document.getElementById('delimiter').value;
+  if(delim === 'auto'){
     const first = text.split('\n')[0];
-    const counts = {',':0, '\t':0, ';':0, '|':0};
-    for(const c of first){if(counts[c]!==undefined) counts[c]++;}
+    const counts = {',':(first.match(/,/g)||[]).length, '\t':(first.match(/\t/g)||[]).length,
+      ';':(first.match(/;/g)||[]).length, '|':(first.match(/\|/g)||[]).length};
     delim = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
   }
 
-  const lines = text.split(/\r?\n/).filter(l=>l.trim());
-  const rows = lines.map(line => parseLine(line, delim));
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  allRows = lines.map(l => parseLine(l, delim));
+  const hasHeader = document.getElementById('opt-header').checked;
+  headers = hasHeader ? allRows[0] : allRows[0].map((_,i) => `열${i+1}`);
+  deletedSet.clear();
+  searchQuery = '';
+  document.getElementById('search-input').value = '';
 
-  parsedData = {rows, delim, file};
-
-  // 파일명 기본값
-  const baseName = file.name.replace(/\.[^.]+$/,'');
+  const baseName = file.name.replace(/\.[^.]+$/, '');
   document.getElementById('output-name').value = baseName;
 
-  // 파일 정보 표시
   const dz = document.getElementById('drop-zone');
   dz.classList.add('has-file');
+  const dataCount = hasHeader ? allRows.length - 1 : allRows.length;
   document.getElementById('drop-text').textContent = file.name;
-  document.getElementById('drop-sub').textContent = `${rows.length}행 · ${rows[0]?.length||0}열 감지됨`;
-
-  const fi = document.getElementById('file-info');
-  fi.classList.add('show');
+  document.getElementById('drop-sub').textContent = `${dataCount}행 · ${headers.length}열 감지됨`;
+  document.getElementById('file-info').classList.add('show');
   document.getElementById('fi-name').textContent = file.name;
-  document.getElementById('fi-meta').textContent = `${formatSize(file.size)} · ${rows.length}행 · 구분자: ${delimName(delim)}`;
+  document.getElementById('fi-meta').textContent =
+    `${fmtSize(file.size)} · ${dataCount}행 · 구분자: ${delimName(delim)}`;
 
-  renderPreview(rows);
   document.getElementById('btn-convert').disabled = false;
   document.getElementById('download-result').classList.remove('show');
+  document.getElementById('preview-area').classList.add('show');
+  renderTable();
 }
 
 function parseLine(line, delim){
-  const result = [];
-  let cur = '', inQ = false;
-  for(let i = 0; i < line.length; i++){
-    const c = line[i];
-    if(c === '"'){
-      if(inQ && line[i+1] === '"'){cur += '"'; i++;}
-      else inQ = !inQ;
-    } else if(c === delim && !inQ){
-      result.push(cur); cur = '';
-    } else {
-      cur += c;
-    }
+  const res=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){ if(inQ&&line[i+1]==='"'){cur+='"';i++;} else inQ=!inQ; }
+    else if(c===delim&&!inQ){ res.push(cur);cur=''; }
+    else cur+=c;
   }
-  result.push(cur);
-  return result;
+  res.push(cur); return res;
 }
 
-function renderPreview(rows){
+// ── RENDER ──
+function renderTable(){
   const hasHeader = document.getElementById('opt-header').checked;
-  const previewRows = rows.slice(0, 6);
-  const headers = hasHeader ? previewRows[0] : previewRows[0].map((_,i)=>`열${i+1}`);
-  const dataRows = hasHeader ? previewRows.slice(1) : previewRows;
+  const dataRows = hasHeader ? allRows.slice(1) : allRows;
+  const q = searchQuery.toLowerCase();
 
-  let html = '<thead><tr>' + headers.map(h=>`<th>${esc(h)}</th>`).join('') + '</tr></thead>';
-  html += '<tbody>' + dataRows.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('') + '</tbody>';
+  const indexed = dataRows.map((row, i) => ({row, i}));
+  const filtered = q
+    ? indexed.filter(({row}) => row.some(c => String(c).toLowerCase().includes(q)))
+    : indexed;
 
-  document.getElementById('preview-table').innerHTML = html;
-  document.getElementById('preview-count').textContent = `전체 ${rows.length}행 중 최대 5행 표시`;
-  document.getElementById('preview-area').classList.add('show');
+  // thead
+  document.getElementById('preview-thead').innerHTML =
+    '<tr><th class="th-no">#</th>' +
+    headers.map(h => `<th title="${esc(h)}">${esc(h)}</th>`).join('') +
+    '<th class="th-del">삭제</th></tr>';
+
+  // tbody
+  const tbody = document.getElementById('preview-tbody');
+  if(filtered.length === 0){
+    tbody.innerHTML = `<tr><td colspan="${headers.length+2}" class="no-results">검색 결과가 없습니다</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(({row, i}) => {
+      const isDel = deletedSet.has(i);
+      const cells = headers.map((_, ci) => `<td title="${esc(row[ci]||'')}">${esc(row[ci]||'')}</td>`).join('');
+      const btn = isDel
+        ? `<button class="btn-restore-row" title="복원" onclick="restoreRow(${i})">↩</button>`
+        : `<button class="btn-del-row" title="삭제" onclick="deleteRow(${i})">✕</button>`;
+      return `<tr class="${isDel?'row-deleted':''}">
+        <td class="td-no">${i+1}</td>${cells}<td class="td-del">${btn}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // stat
+  const active = dataRows.length - deletedSet.size;
+  let stat = `<strong>${active}</strong> / ${dataRows.length}행 변환 예정`;
+  if(q) stat = `검색 <strong>${filtered.length}</strong>건 · ` + stat;
+  document.getElementById('preview-stat').innerHTML = stat;
+
+  // 삭제 배지
+  const hasDel = deletedSet.size > 0;
+  document.getElementById('deleted-badge').style.display = hasDel ? 'inline-flex' : 'none';
+  document.getElementById('deleted-count').textContent = deletedSet.size;
+  document.getElementById('btn-restore-all').style.display = hasDel ? '' : 'none';
+  document.getElementById('btn-del-searched').style.display = (q && filtered.length > 0) ? '' : 'none';
 }
 
+// ── SEARCH ──
+function onSearch(){
+  searchQuery = document.getElementById('search-input').value.trim();
+  renderTable();
+}
+
+function deleteSearched(){
+  const hasHeader = document.getElementById('opt-header').checked;
+  const dataRows = hasHeader ? allRows.slice(1) : allRows;
+  const q = searchQuery.toLowerCase();
+  let cnt = 0;
+  dataRows.forEach((row, i) => {
+    if(!deletedSet.has(i) && row.some(c => String(c).toLowerCase().includes(q))){ deletedSet.add(i); cnt++; }
+  });
+  renderTable();
+  if(cnt > 0) showToast(`${cnt}행 삭제됨`, 'info');
+}
+
+// ── DELETE / RESTORE ──
+function deleteRow(i){ deletedSet.add(i); renderTable(); }
+function restoreRow(i){ deletedSet.delete(i); renderTable(); showToast('행이 복원되었습니다', 'success'); }
+function restoreAll(){ deletedSet.clear(); renderTable(); showToast('전체 복원되었습니다', 'success'); }
+
+// ── CONVERT ──
 function convert(){
-  if(!parsedData) return;
-  const {rows} = parsedData;
   const hasHeader = document.getElementById('opt-header').checked;
   const autoWidth = document.getElementById('opt-autowidth').checked;
   const freeze = document.getElementById('opt-freeze').checked;
-  const sheetName = document.getElementById('sheet-name').value || 'Sheet1';
+  const sheetName = (document.getElementById('sheet-name').value || 'Sheet1').slice(0,31);
   const outputName = (document.getElementById('output-name').value || '변환된파일').replace(/\.xlsx$/i,'');
 
+  const dataRows = hasHeader ? allRows.slice(1) : allRows;
+  const exportRows = dataRows.filter((_, i) => !deletedSet.has(i));
+  const finalRows = hasHeader ? [headers, ...exportRows] : exportRows;
+
+  if(finalRows.length === 0){ showToast('내보낼 데이터가 없습니다','error'); return; }
+
   const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(finalRows);
 
-  // aoa = array of arrays
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-
-  // 열 너비 자동 조정
   if(autoWidth){
-    const colWidths = [];
-    rows.forEach(row=>{
-      row.forEach((cell, ci)=>{
-        const len = String(cell||'').length;
-        if(!colWidths[ci] || colWidths[ci] < len) colWidths[ci] = len;
-      });
-    });
-    ws['!cols'] = colWidths.map(w=>({wch: Math.min(Math.max(w+2, 8), 60)}));
+    const cw = [];
+    finalRows.forEach(r => r.forEach((c,ci) => {
+      const l = String(c||'').length;
+      if(!cw[ci]||cw[ci]<l) cw[ci]=l;
+    }));
+    ws['!cols'] = cw.map(w => ({wch: Math.min(Math.max(w+2,8),60)}));
   }
 
-  // 첫 행 고정
   if(freeze && hasHeader){
-    ws['!freeze'] = {xSplit:0, ySplit:1, topLeftCell:'A2', activePane:'bottomLeft', state:'frozen'};
+    ws['!freeze'] = {xSplit:0,ySplit:1,topLeftCell:'A2',activePane:'bottomLeft',state:'frozen'};
   }
 
-  // 헤더 굵게 (기본 스타일 — SheetJS CE에서는 스타일 미지원, Pro 필요)
-  // 대신 행 높이 설정으로 시각적 구분
-  if(hasHeader){
-    ws['!rows'] = [{hpt:18}]; // 헤더 행 높이
-  }
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, outputName+'.xlsx');
 
-  XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0,31));
-
-  const filename = outputName + '.xlsx';
-  XLSX.writeFile(wb, filename);
-
-  // 결과 표시
-  const result = document.getElementById('download-result');
-  result.classList.add('show');
+  document.getElementById('download-result').classList.add('show');
   document.getElementById('result-info').textContent =
-    `${rows.length}행 · ${rows[0]?.length||0}열 → ${filename}`;
-
-  showToast('XLSX 변환 완료! 다운로드가 시작됩니다', 'success');
+    `${exportRows.length}행 · ${headers.length}열 → ${outputName}.xlsx` +
+    (deletedSet.size > 0 ? ` (${deletedSet.size}행 제외)` : '');
+  showToast('XLSX 변환 완료!', 'success');
 }
 
-// ── 유틸 ──
-function formatSize(bytes){
-  if(bytes < 1024) return bytes+'B';
-  if(bytes < 1024*1024) return (bytes/1024).toFixed(1)+'KB';
-  return (bytes/1024/1024).toFixed(1)+'MB';
-}
-function delimName(d){
-  return {',':', (쉼표)', '\t':'탭', ';':'; (세미콜론)', '|':'| (파이프)'}[d]||d;
-}
-function esc(s){
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+// ── UTILS ──
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtSize(b){ return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'; }
+function delimName(d){ return {',':', (쉼표)','\t':'탭',';':'; (세미콜론)','|':'| (파이프)'}[d]||d; }
 
 let toastTimer;
-function showToast(msg, type='success'){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = `show ${type}`;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.className='', 3000);
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`show ${type}`;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.className='',2800);
 }
 
-// 인코딩 변경 시 재로드
-document.getElementById('encoding').addEventListener('change', ()=>{
-  if(originalFile) readFile(originalFile);
-});
-document.getElementById('opt-header').addEventListener('change', ()=>{
-  if(parsedData) renderPreview(parsedData.rows);
+document.getElementById('encoding').addEventListener('change',()=>{ if(originalFile) readFile(originalFile); });
+document.getElementById('opt-header').addEventListener('change',()=>{
+  if(!allRows.length) return;
+  const h=document.getElementById('opt-header').checked;
+  headers = h ? allRows[0] : allRows[0].map((_,i)=>`열${i+1}`);
+  deletedSet.clear(); renderTable();
 });
 </script>
 </body>
